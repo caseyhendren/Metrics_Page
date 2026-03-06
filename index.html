@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width,initial-scale=1.0">
+  <title>Eagle Eye Networks - Bridge Settings</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f5f5f5;
+      color: #252932;
+    }
+
+    /* Main layout matching VMS */
+    .app-container {
+      display: flex;
+      height: 100vh;
+    }
+
+    /* Sidebar (simplified) */
+    .sidebar {
+      width: 240px;
+      background: #1e1e1e;
+      color: white;
+      padding: 20px;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo {
+      font-size: 18px;
+      font-weight: 600;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .sidebar-item {
+      padding: 10px 12px;
+      margin-bottom: 4px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .sidebar-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      color: white;
+    }
+
+    .sidebar-item.active {
+      background: rgba(255, 255, 255, 0.15);
+      color: white;
+    }
+
+    /* Main content area */
+    .main-content {
+      flex: 1;
+      overflow-y: auto;
+      background: #f5f5f5;
+    }
+
+    /* Top bar */
+    .top-bar {
+      background: white;
+      border-bottom: 1px solid #e0e0e0;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .breadcrumb {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .breadcrumb-item {
+      color: #666;
+    }
+
+    .breadcrumb-item.active {
+      color: #252932;
+      font-weight: 500;
+    }
+
+    /* Content wrapper */
+    .content-wrapper {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: 600;
+      margin: 0 0 8px 0;
+      color: #252932;
+    }
+
+    .page-subtitle {
+      font-size: 14px;
+      color: #666;
+      margin: 0 0 24px 0;
+    }
+
+    /* Card/Panel styling matching Vuetify */
+    .v-card {
+      background: white;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+    }
+
+    .v-card-title {
+      font-size: 16px;
+      font-weight: 600;
+      padding: 16px 20px;
+      border-bottom: 1px solid #e0e0e0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .v-card-text {
+      padding: 20px;
+    }
+
+    /* Expansion panel styling */
+    .v-expansion-panel {
+      background: white;
+      border-radius: 4px;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+      margin-bottom: 16px;
+      overflow: hidden;
+      transition: all 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
+    }
+
+    .v-expansion-panel-header {
+      padding: 16px 20px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+      min-height: 48px;
+      background: white;
+      transition: background 0.2s;
+    }
+
+    .v-expansion-panel-header:hover {
+      background: #fafafa;
+    }
+
+    .v-expansion-panel-header-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex: 1;
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 500;
+      color: #252932;
+    }
+
+    .panel-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: #666;
+    }
+
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 12px;
+      border-radius: 16px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .status-chip.success {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .status-chip.warning {
+      background: #fff3e0;
+      color: #f57c00;
+    }
+
+    .status-chip.error {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .expand-icon {
+      transition: transform 0.3s;
+      color: #666;
+    }
+
+    .v-expansion-panel.expanded .expand-icon {
+      transform: rotate(180deg);
+    }
+
+    .v-expansion-panel-content {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s cubic-bezier(0.25, 0.8, 0.5, 1);
+    }
+
+    .v-expansion-panel.expanded .v-expansion-panel-content {
+      max-height: 800px;
+      overflow-y: auto;
+    }
+
+    .v-expansion-panel-content-inner {
+      padding: 20px;
+      border-top: 1px solid #e0e0e0;
+    }
+
+    /* Form elements matching Vuetify */
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+      margin-bottom: 20px;
+    }
+
+    .v-text-field,
+    .v-select {
+      margin-bottom: 0;
+    }
+
+    .v-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    .v-input {
+      width: 100%;
+      padding: 12px 16px;
+      border: 1px solid rgba(0, 0, 0, 0.12);
+      border-radius: 4px;
+      font-size: 14px;
+      font-family: inherit;
+      color: #252932;
+      background: white;
+      transition: border-color 0.2s;
+    }
+
+    .v-input:hover {
+      border-color: rgba(0, 0, 0, 0.3);
+    }
+
+    .v-input:focus {
+      outline: none;
+      border-color: #1976d2;
+      border-width: 2px;
+      padding: 11px 15px;
+    }
+
+    .v-switch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .v-switch-track {
+      width: 36px;
+      height: 20px;
+      background: rgba(0, 0, 0, 0.38);
+      border-radius: 10px;
+      position: relative;
+      transition: background 0.2s;
+    }
+
+    .v-switch-thumb {
+      width: 16px;
+      height: 16px;
+      background: white;
+      border-radius: 50%;
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      transition: transform 0.2s;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .v-switch input {
+      display: none;
+    }
+
+    .v-switch input:checked + .v-switch-track {
+      background: #1976d2;
+    }
+
+    .v-switch input:checked + .v-switch-track .v-switch-thumb {
+      transform: translateX(16px);
+    }
+
+    /* Health widget specific */
+    .health-section {
+      margin-top: 12px;
+    }
+
+    .health-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .health-metric {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.6);
+      font-weight: 500;
+    }
+
+    .metric-value {
+      font-size: 20px;
+      font-weight: 600;
+      color: #252932;
+    }
+
+    .metric-unit {
+      font-size: 14px;
+      color: #666;
+      font-weight: 400;
+    }
+
+    .progress-bar-container {
+      margin-top: 12px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      margin-bottom: 8px;
+      color: rgba(0, 0, 0, 0.87);
+    }
+
+    .v-progress-linear {
+      height: 8px;
+      background: rgba(0, 0, 0, 0.12);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .v-progress-linear-bar {
+      height: 100%;
+      transition: width 0.3s, background-color 0.3s;
+      border-radius: 4px;
+    }
+
+    .v-progress-linear-bar.success {
+      background: #4caf50;
+    }
+
+    .v-progress-linear-bar.warning {
+      background: #ff9800;
+    }
+
+    .v-progress-linear-bar.error {
+      background: #f44336;
+    }
+
+    /* Issues list */
+    .issues-container {
+      margin-top: 20px;
+    }
+
+    .section-header {
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: rgba(0, 0, 0, 0.6);
+      margin-bottom: 12px;
+    }
+
+    .v-alert {
+      padding: 12px 16px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+
+    .v-alert.success {
+      background: #e8f5e9;
+      border-left: 4px solid #4caf50;
+    }
+
+    .v-alert.warning {
+      background: #fff3e0;
+      border-left: 4px solid #ff9800;
+    }
+
+    .v-alert.error {
+      background: #ffebee;
+      border-left: 4px solid #f44336;
+    }
+
+    .v-alert-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .v-alert-content {
+      flex: 1;
+    }
+
+    .v-alert-title {
+      font-weight: 600;
+      font-size: 14px;
+      margin-bottom: 4px;
+      color: rgba(0, 0, 0, 0.87);
+    }
+
+    .v-alert-text {
+      font-size: 13px;
+      color: rgba(0, 0, 0, 0.6);
+      line-height: 1.5;
+    }
+
+    /* Data table */
+    .v-data-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 16px;
+    }
+
+    .v-data-table thead {
+      background: #fafafa;
+    }
+
+    .v-data-table th {
+      text-align: left;
+      padding: 12px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(0, 0, 0, 0.6);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .v-data-table td {
+      padding: 12px 16px;
+      font-size: 14px;
+      border-bottom: 1px solid #f0f0f0;
+      color: rgba(0, 0, 0, 0.87);
+    }
+
+    .v-data-table tbody tr:hover {
+      background: #fafafa;
+    }
+
+    .table-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+
+    .status-dot.success {
+      background: #4caf50;
+    }
+
+    .status-dot.warning {
+      background: #ff9800;
+    }
+
+    .status-dot.error {
+      background: #f44336;
+    }
+
+    /* Tabs */
+    .v-tabs {
+      display: flex;
+      gap: 4px;
+      border-bottom: 2px solid #e0e0e0;
+      margin-bottom: 16px;
+    }
+
+    .v-tab {
+      padding: 12px 20px;
+      font-size: 14px;
+      font-weight: 500;
+      color: rgba(0, 0, 0, 0.6);
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -2px;
+      transition: all 0.2s;
+    }
+
+    .v-tab:hover {
+      color: rgba(0, 0, 0, 0.87);
+      background: rgba(0, 0, 0, 0.04);
+    }
+
+    .v-tab.active {
+      color: #1976d2;
+      border-bottom-color: #1976d2;
+    }
+
+    /* Footer */
+    .panel-footer {
+      padding: 12px 20px;
+      background: #fafafa;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 12px;
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.6);
+    }
+
+    .v-btn-icon {
+      padding: 8px;
+      background: white;
+      border: 1px solid #e0e0e0;
+      border-radius: 4px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s;
+    }
+
+    .v-btn-icon:hover {
+      background: #f5f5f5;
+    }
+
+    /* Events table specific styles */
+    .event-icon {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      margin-right: 8px;
+    }
+
+    .event-icon.connected {
+      background: #e8f5e9;
+      color: #2e7d32;
+    }
+
+    .event-icon.disconnected {
+      background: #f5f5f5;
+      color: #757575;
+    }
+
+    .event-icon.auth-failed {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .event-icon.endpoint-not-found {
+      background: #fff3e0;
+      color: #ef6c00;
+    }
+
+    .event-icon.stream-unavailable {
+      background: #ffebee;
+      color: #c62828;
+    }
+
+    .event-type {
+      display: flex;
+      align-items: center;
+    }
+
+    .event-details {
+      font-size: 12px;
+      color: rgba(0, 0, 0, 0.6);
+      margin-top: 2px;
+    }
+
+    .event-time {
+      font-size: 13px;
+      color: rgba(0, 0, 0, 0.87);
+      font-family: 'Roboto Mono', monospace;
+    }
+
+    .event-camera {
+      font-family: 'Roboto Mono', monospace;
+      font-size: 13px;
+    }
+
+    /* Demo controls */
+    .demo-controls {
+      position: fixed;
+      top: 20px;
+      right: 20px;
+      background: white;
+      padding: 16px;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      z-index: 1000;
+      border: 2px solid #1976d2;
+    }
+
+    .demo-controls h4 {
+      margin: 0 0 12px 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: #1976d2;
+    }
+
+    .demo-controls button {
+      display: block;
+      width: 100%;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      background: #1976d2;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: inherit;
+    }
+
+    .demo-controls button:hover {
+      background: #1565c0;
+    }
+
+    .demo-controls button:last-child {
+      margin-bottom: 0;
+    }
+
+    .material-icons {
+      font-size: 20px;
+    }
+    
+    .tooltip-container {
+      position: relative;
+      display: inline-block;
+      cursor: help;
+      border-bottom: 1px dotted #666;
+    }
+    .tooltip-content {
+      visibility: hidden;
+      position: absolute;
+      z-index: 1000;
+      background: #333;
+      color: white;
+      padding: 8px 12px;
+      border-radius: 4px;
+      font-size: 12px;
+      white-space: nowrap;
+      bottom: 125%;
+      left: 50%;
+      transform: translateX(-50%);
+      opacity: 0;
+      transition: opacity 0.2s;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .tooltip-content::after {
+      content: "";
+      position: absolute;
+      top: 100%;
+      left: 50%;
+      margin-left: -5px;
+      border-width: 5px;
+      border-style: solid;
+      border-color: #333 transparent transparent transparent;
+    }
+    .tooltip-container:hover .tooltip-content {
+      visibility: visible;
+      opacity: 1;
+    }
+    .tooltip-line {
+      display: block;
+      padding: 2px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="demo-controls">
+    <h4>⚙️ Demo States</h4>
+    <button onclick="showState('normal')">✓ Normal</button>
+    <button onclick="showState('warning')">⚠ Warning</button>
+    <button onclick="showState('critical')">✗ Critical</button>
+    <button onclick="showState('overload')">🔥 Overload</button>
+  </div>
+
+  <div class="app-container">
+    <!-- Sidebar -->
+    <div class="sidebar">
+      <div class="sidebar-logo">Eagle Eye Networks</div>
+      <div class="sidebar-item">
+        <span class="material-icons" style="font-size: 20px;">dashboard</span>
+        Dashboard
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons" style="font-size: 20px;">videocam</span>
+        Cameras
+      </div>
+      <div class="sidebar-item active">
+        <span class="material-icons" style="font-size: 20px;">router</span>
+        Bridges
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons" style="font-size: 20px;">people</span>
+        Users
+      </div>
+      <div class="sidebar-item">
+        <span class="material-icons" style="font-size: 20px;">settings</span>
+        Settings
+      </div>
+    </div>
+
+    <!-- Main content -->
+    <div class="main-content">
+      <div class="top-bar">
+        <div class="breadcrumb">
+          <span class="breadcrumb-item">Bridges</span>
+          <span>›</span>
+          <span class="breadcrumb-item">EEN-BR501-48010</span>
+          <span>›</span>
+          <span class="breadcrumb-item active">QL Stream Settings</span>
+        </div>
+      </div>
+
+      <div class="content-wrapper">
+        <h1 class="page-title">Bridge Settings</h1>
+        <p class="page-subtitle">EEN-BR501-48010 • Version 3.25.1</p>
+
+        <!-- QL Stream Settings Card -->
+        <div class="v-card">
+          <div class="v-card-title">QL Stream (RTSP) Settings</div>
+          <div class="v-card-text">
+            <div class="form-row">
+              <div class="v-text-field">
+                <label class="v-label">Enable QL Stream</label>
+                <label class="v-switch">
+                  <input type="checkbox" checked id="enableRtsp">
+                  <div class="v-switch-track">
+                    <div class="v-switch-thumb"></div>
+                  </div>
+                  <span>Enabled</span>
+                </label>
+              </div>
+              <div class="v-text-field">
+                <label class="v-label">Authentication Required</label>
+                <label class="v-switch">
+                  <input type="checkbox" checked id="enableAuth">
+                  <div class="v-switch-track">
+                    <div class="v-switch-thumb"></div>
+                  </div>
+                  <span>Required</span>
+                </label>
+              </div>
+              <div class="v-text-field">
+                <label class="v-label">Enable Health Metrics</label>
+                <label class="v-switch">
+                  <input type="checkbox" checked id="enableMetrics" onchange="toggleHealthPanel()">
+                  <div class="v-switch-track">
+                    <div class="v-switch-thumb"></div>
+                  </div>
+                  <span>Enabled</span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Local Streaming Health Expansion Panel (only shown if metrics enabled) -->
+        <div class="v-expansion-panel" id="healthPanel">
+          <div class="v-expansion-panel-header" onclick="toggleHealthPanel()">
+            <div class="v-expansion-panel-header-content">
+              <span class="panel-title">Local Streaming Health</span>
+              <div class="panel-status">
+                <span class="status-chip success" id="headerStatusChip">
+                  <span id="headerStatusIcon">✓</span>
+                  <span id="headerStatusText">All systems operational</span>
+                </span>
+                <span style="color: #999;">•</span>
+                <span id="headerConnections">27 connections</span>
+                <span style="color: #999;">•</span>
+                <span id="headerCameras">20 cameras</span>
+              </div>
+            </div>
+            <span class="material-icons expand-icon">expand_more</span>
+          </div>
+
+          <div class="v-expansion-panel-content">
+            <div class="v-expansion-panel-content-inner">
+              <!-- Status Metrics -->
+              <div class="health-section">
+                <div class="health-grid">
+                  <div class="health-metric">
+                    <span class="metric-label">Uptime</span>
+                    <span class="metric-value" id="uptimeValue">4d 18h</span>
+                  </div>
+                  <div class="health-metric">
+                    <span class="metric-label">Active Connections</span>
+                    <span class="metric-value">
+                      <span id="connectionsValue">27</span>
+                      <span class="metric-unit">clients</span>
+                    </span>
+                  </div>
+                  <div class="health-metric">
+                    <span class="metric-label">Cameras Streaming</span>
+                    <span class="metric-value" id="camerasValue">20</span>
+                  </div>
+                  <div class="health-metric">
+                    <span class="metric-label">Bandwidth Usage</span>
+                    <span class="metric-value"><span id="bandwidthValue">42.5</span> <span class="metric-unit">Mbps</span></span>
+                  </div>
+                  <div class="health-metric">
+                    <span class="metric-label">App Version</span>
+                    <span class="metric-value" style="font-size: 16px;">1.6.1</span>
+                  </div>
+                </div>
+
+                <!-- Resource Usage -->
+                <div class="progress-bar-container">
+                  <div class="progress-label">
+                    <span>CPU Usage</span>
+                    <span id="cpuPercent">13%</span>
+                  </div>
+                  <div class="v-progress-linear">
+                    <div class="v-progress-linear-bar success" id="cpuBar" style="width: 13%"></div>
+                  </div>
+                </div>
+
+                <div class="progress-bar-container">
+                  <div class="progress-label">
+                    <span>Memory Usage</span>
+                    <span id="memValue">173 MB</span>
+                  </div>
+                  <div class="v-progress-linear">
+                    <div class="v-progress-linear-bar success" id="memBar" style="width: 17%"></div>
+                  </div>
+                </div>
+
+                <div class="progress-bar-container">
+                  <div class="progress-label">
+                    <span>Bandwidth Usage</span>
+                    <span id="bandwidthBar">38.0 Mbps</span>
+                  </div>
+                  <div class="v-progress-linear">
+                    <div class="v-progress-linear-bar success" id="bwBar" style="width: 8%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Issues -->
+              <div class="issues-container">
+                <div class="section-header">Active Issues</div>
+                <div id="issuesList">
+                  <div class="v-alert success">
+                    <span class="material-icons v-alert-icon" style="color: #2e7d32;">check_circle</span>
+                    <div class="v-alert-content">
+                      <div class="v-alert-title">No issues detected</div>
+                      <div class="v-alert-text">All streams are operating normally</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Connections Table -->
+              <div class="issues-container">
+                <div class="section-header">Active Connections</div>
+                <div class="v-tabs">
+                  <button class="v-tab active" onclick="switchView('cameras')">By Cameras</button>
+                  <button class="v-tab" onclick="switchView('clients')">By Clients</button>
+                  <button class="v-tab" onclick="switchView('events')">Events</button>
+                </div>
+                <table class="v-data-table" id="connectionsTable">
+                  <!-- Populated by JS -->
+                </table>
+              </div>
+            </div>
+
+            <div class="panel-footer">
+              <span id="lastUpdate">Updated 3 seconds ago</span>
+              <button class="v-btn-icon" onclick="refreshWidget()" title="Refresh">
+                <span class="material-icons" style="font-size: 18px;">refresh</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Media Shortcut Card -->
+        <div class="v-card">
+          <div class="v-card-title">Media Shortcut</div>
+          <div class="v-card-text">
+            <div class="form-row">
+              <div class="v-text-field">
+                <label class="v-label">Shortcut Port</label>
+                <input type="text" class="v-input" value="8765" readonly>
+              </div>
+              <div class="v-text-field">
+                <label class="v-label">Protocol</label>
+                <input type="text" class="v-input" value="HTTP/HTTPS" readonly>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentView = 'cameras';
+    let currentState = 'normal';
+
+    const states = {
+      normal: {
+        statusIcon: '✓',
+        statusText: 'All systems operational',
+        statusClass: 'success',
+        connections: 23,
+        cameras: 18,
+        uptime: '4d 18h',
+        cpu: 13,
+        memory: 173,
+        bandwidth: 38.0,
+        issues: [],
+        cameras_data: [
+          { id: '100a3cd1', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps', 
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100b8e39', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}] },
+          { id: '100c5f57', status: 'success', statusText: 'Streaming', viewers: 3, fps: 11, bandwidth: '1.8 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100d7f19', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100e2ab2', status: 'success', statusText: 'Streaming', viewers: 1, fps: 13, bandwidth: '2.3 Mbps',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100f3cd8', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}] },
+          { id: '100a8bc4', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}] },
+          { id: '100e9fa2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.2 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100d2b11', status: 'success', statusText: 'Streaming', viewers: 1, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}] },
+          { id: '100a4de9', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100b7fc3', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100c1a98', status: 'success', statusText: 'Streaming', viewers: 1, fps: 13, bandwidth: '2.3 Mbps',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100e8da1', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100a2bf7', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100d9ec5', status: 'success', statusText: 'Streaming', viewers: 1, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100b4fa3', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100f1bc9', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100a7ed2', status: 'success', statusText: 'Streaming', viewers: 1, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+        ],
+        clients_data: [
+          { ip: '192.168.1.45', cameras: 8, agent: 'GStreamer/1.20.3', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100a3cd1', '100b8e39', '100c5f57', '100d7f19', '100f3cd8', '100a8bc4', '100e9fa2', '100d2b11'] },
+          { ip: '192.168.1.67', cameras: 6, agent: 'FFmpeg/4.4.2', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100a3cd1', '100c5f57', '100e2ab2', '100a4de9', '100b7fc3', '100c1a98'] },
+          { ip: '192.168.1.89', cameras: 5, agent: 'LibVLC/3.0.18', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100c5f57', '100e8da1', '100a2bf7', '100d9ec5', '100b4fa3'] },
+          { ip: '192.168.1.103', cameras: 3, agent: 'Lavf59.27.100', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100d7f19', '100f1bc9', '100a7ed2'] },
+        ],
+        events_data: [
+          { time: '14:23:15', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.103', camera: '100d7f19', agent: 'Lavf59.27.100', details: 'Connection established' },
+          { time: '14:18:42', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.89', camera: '100b4fa3', agent: 'LibVLC/3.0.18', details: 'Connection established' },
+          { time: '14:15:03', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.67', camera: '100c1a98', agent: 'FFmpeg/4.4.2', details: 'Connection established' },
+          { time: '14:12:28', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.1.45', camera: '100a8bc4', agent: 'GStreamer/1.20.3', details: 'Normal disconnection after 2h 15m' },
+          { time: '14:08:19', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.45', camera: '100e9fa2', agent: 'GStreamer/1.20.3', details: 'Connection established' },
+          { time: '14:05:47', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.67', camera: '100a4de9', agent: 'FFmpeg/4.4.2', details: 'Connection established' },
+          { time: '13:58:31', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.1.103', camera: '100f1bc9', agent: 'Lavf59.27.100', details: 'Normal disconnection after 45m' },
+          { time: '13:54:12', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.89', camera: '100d9ec5', agent: 'LibVLC/3.0.18', details: 'Connection established' },
+        ]
+      },
+      warning: {
+        statusIcon: '⚠',
+        statusText: '2 issues detected',
+        statusClass: 'warning',
+        connections: 57,
+        cameras: 25,
+        uptime: '4d 18h',
+        cpu: 78,
+        memory: 456,
+        bandwidth: 48.5,
+        issues: [
+          {
+            severity: 'warning',
+            icon: 'warning',
+            title: 'High Connection Load',
+            details: '58 active connections with high concentration. Top user: 192.168.1.45 with 35 connections.'
+          },
+          {
+            severity: 'warning',
+            icon: 'videocam_off',
+            title: 'Degraded Video Quality',
+            details: 'Camera 100b8e39 delivering 4 FPS (expected 12 FPS). Started 15 minutes ago.'
+          }
+        ],
+        cameras_data: [
+          { id: '100a3cd1', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.2 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100b8e39', status: 'warning', statusText: 'Degraded', viewers: 2, fps: 4, bandwidth: '0.8 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100c5f57', status: 'warning', statusText: 'Pipeline Stuck', viewers: '1 waiting', fps: '—', bandwidth: '—',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100d7f19', status: 'success', statusText: 'Streaming', viewers: 3, fps: 11, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100e2ab2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 13, bandwidth: '2.3 Mbps',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100f3cd8', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100a8bc4', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100e9fa2', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.2 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100d2b11', status: 'success', statusText: 'Streaming', viewers: 2, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100a4de9', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100b7fc3', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100c1a98', status: 'success', statusText: 'Streaming', viewers: 2, fps: 13, bandwidth: '2.3 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100e8da1', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100a2bf7', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100d9ec5', status: 'success', statusText: 'Streaming', viewers: 2, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100b4fa3', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100f1bc9', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100a7ed2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100c4ae7', status: 'success', statusText: 'Streaming', viewers: 3, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100b9df2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100a5cb8', status: 'success', statusText: 'Streaming', viewers: 2, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100f2da9', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+          { id: '100e1bc3', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100d8ef4', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.89', agent: 'LibVLC/3.0.18'}] },
+          { id: '100a9cb2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.45', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.103', agent: 'Lavf59.27.100'}] },
+        ],
+        clients_data: [
+          { ip: '192.168.1.45', cameras: 23, agent: 'GStreamer/1.20.3', status: 'warning', statusText: '35 connections',
+            cameraESNs: ['100a3cd1', '100b8e39', '100d7f19', '100f3cd8', '100a8bc4', '100e9fa2', '100d2b11', '100a4de9', '100b7fc3', '100c1a98', '100e8da1', '100a2bf7', '100d9ec5', '100b4fa3', '100f1bc9', '100a7ed2', '100c4ae7', '100b9df2', '100a5cb8', '100f2da9', '100e1bc3', '100d8ef4', '100a9cb2'] },
+          { ip: '192.168.1.67', cameras: 11, agent: 'FFmpeg/4.4.2', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100a3cd1', '100c5f57', '100e2ab2', '100f3cd8', '100a8bc4', '100d2b11', '100a4de9', '100c1a98', '100a2bf7', '100a7ed2', '100b9df2'] },
+          { ip: '192.168.1.89', cameras: 13, agent: 'LibVLC/3.0.18', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100a3cd1', '100d7f19', '100e2ab2', '100f3cd8', '100e9fa2', '100b7fc3', '100e8da1', '100a2bf7', '100d9ec5', '100f1bc9', '100c4ae7', '100a5cb8', '100d8ef4'] },
+          { ip: '192.168.1.103', cameras: 8, agent: 'Lavf59.27.100', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100b8e39', '100d7f19', '100e9fa2', '100b7fc3', '100b4fa3', '100f1bc9', '100c4ae7', '100f2da9', '100a9cb2'] },
+        ],
+        events_data: [
+          { time: '15:42:18', type: 'stream-unavailable', typeText: 'Stream Unavailable', ip: '192.168.1.45', camera: '100b8e39', agent: 'GStreamer/1.20.3', details: 'Stream unavailable - Cannot probe camera media' },
+          { time: '15:38:45', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.103', camera: '100a9cb2', agent: 'Lavf59.27.100', details: 'Connection established' },
+          { time: '15:35:12', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.1.89', camera: '100d9ec5', agent: 'LibVLC/3.0.18', details: 'Normal disconnection after 1h 23m' },
+          { time: '15:31:27', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.200', camera: '100c5f57', agent: 'Unknown', details: 'Unauthorized - Invalid credentials' },
+          { time: '15:28:04', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.67', camera: '100b9df2', agent: 'FFmpeg/4.4.2', details: 'Connection established' },
+          { time: '15:24:39', type: 'endpoint-not-found', typeText: 'Endpoint Not Found', ip: '192.168.1.89', camera: '100x9999', agent: 'LibVLC/3.0.18', details: 'Camera not found - Invalid ESN' },
+          { time: '15:20:15', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.45', camera: '100e1bc3', agent: 'GStreamer/1.20.3', details: 'Connection established' },
+          { time: '15:16:52', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.1.45', camera: '100a8bc4', agent: 'GStreamer/1.20.3', details: 'Normal disconnection after 3h 45m' },
+          { time: '15:12:28', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.103', camera: '100f2da9', agent: 'Lavf59.27.100', details: 'Connection established' },
+          { time: '15:08:11', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.215', camera: '100a3cd1', agent: 'curl/7.68.0', details: 'Unauthorized - Invalid credentials' },
+        ]
+      },
+      critical: {
+        statusIcon: '✗',
+        statusText: 'Critical issues',
+        statusClass: 'error',
+        connections: 68,
+        cameras: 20,
+        uptime: '5m',
+        cpu: 82,
+        memory: 512,
+        bandwidth: 42.0,
+        issues: [
+          {
+            severity: 'error',
+            icon: 'lock',
+            title: 'Authentication Failures',
+            details: 'Client 192.168.1.125 failed authentication 12 times in 2 minutes. All camera requests from this IP failing. Check credentials or auth configuration.'
+          },
+          {
+            severity: 'error',
+            icon: 'videocam_off',
+            title: 'Pipeline Failure',
+            details: 'Camera 100c5f57 stuck in pipeline startup. 1 client waiting, no frames delivered for 5+ minutes. May require restart.'
+          },
+          {
+            severity: 'error',
+            icon: 'error',
+            title: 'Severe Connection Race Condition',
+            details: 'Client 192.168.1.185 has 15 connections to camera 100a3cd1. Expected 1 connection. FFmpeg client failed to detect existing stream.'
+          },
+          {
+            severity: 'warning',
+            icon: 'warning',
+            title: 'Connection Duplication Detected',
+            details: 'Client 192.168.1.214 has duplicate connections to 10 cameras (29 connections, expected 19). LibVLC race condition on startup.'
+          },
+          {
+            severity: 'error',
+            icon: 'restart_alt',
+            title: 'Recent Restart Detected',
+            details: 'System uptime only 5 minutes. Previous uptime was 7+ days. Investigate crash logs.'
+          }
+        ],
+        cameras_data: [
+          { id: '100a3cd1', status: 'error', statusText: 'Auth Failures', viewers: '2 (auth failing)', fps: '—', bandwidth: '—',
+            viewerDetails: [{ip: '192.168.1.125', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.185', agent: 'Lavf61.7.100'}] },
+          { id: '100c5f57', status: 'error', statusText: 'Pipeline Stuck', viewers: '1 waiting', fps: '—', bandwidth: '—',
+            viewerDetails: [{ip: '192.168.1.67', agent: 'FFmpeg/4.4.2'}] },
+          { id: '100d7f19', status: 'error', statusText: 'Overloaded (15x)', viewers: 17, fps: 6, bandwidth: '1.2 Mbps',
+            viewerDetails: [{ip: '192.168.1.185', agent: 'Lavf61.7.100'}, {ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100b8e39', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}] },
+          { id: '100c5f57', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100d7f19', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100e2ab2', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100f3cd8', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100a8bc4', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100e9fa2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.2 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100d2b11', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 10, bandwidth: '1.8 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}] },
+          { id: '100a4de9', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100b7fc3', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100c1a98', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.2 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100e8da1', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 10, bandwidth: '1.8 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100a2bf7', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100d9ec5', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100b4fa3', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100f1bc9', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 10, bandwidth: '1.9 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100a7ed2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100c4ae7', status: 'warning', statusText: 'Duplicated', viewers: 3, fps: 11, bandwidth: '2.1 Mbps',
+            viewerDetails: [{ip: '192.168.1.214', agent: 'LibVLC/3.0.16'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+          { id: '100b9df2', status: 'success', statusText: 'Streaming', viewers: 2, fps: 12, bandwidth: '2.0 Mbps',
+            viewerDetails: [{ip: '192.168.1.135', agent: 'GStreamer/1.20.3'}, {ip: '192.168.1.156', agent: 'LibVLC/3.0.21'}] },
+        ],
+        clients_data: [
+          { ip: '192.168.1.125', cameras: 0, agent: 'LibVLC/3.0.16', status: 'error', statusText: 'Auth failures (12 attempts)',
+            cameraESNs: [] },
+          { ip: '192.168.1.185', cameras: 1, agent: 'Lavf61.7.100', status: 'error', statusText: '15 connections to 1 camera!',
+            cameraESNs: ['100d7f19'] },
+          { ip: '192.168.1.214', cameras: 19, agent: 'LibVLC/3.0.16', status: 'warning', statusText: '29 connections (10 duplicated)',
+            cameraESNs: ['100b8e39', '100c5f57', '100e2ab2', '100a8bc4', '100d2b11', '100b7fc3', '100e8da1', '100d9ec5', '100f1bc9', '100c4ae7', '100f3cd8', '100e9fa2', '100c1a98', '100a2bf7', '100b4fa3', '100a7ed2', '100b9df2', '100d7f19'] },
+          { ip: '192.168.1.67', cameras: 1, agent: 'FFmpeg/4.4.2', status: 'error', statusText: 'Pipeline stuck on 100c5f57',
+            cameraESNs: ['100c5f57'] },
+          { ip: '192.168.1.135', cameras: 8, agent: 'GStreamer/1.20.3', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100d7f19', '100f3cd8', '100e9fa2', '100a4de9', '100c1a98', '100a2bf7', '100b4fa3', '100a7ed2', '100b9df2'] },
+          { ip: '192.168.1.156', cameras: 18, agent: 'LibVLC/3.0.21', status: 'success', statusText: 'Normal',
+            cameraESNs: ['100a3cd1', '100c5f57', '100d7f19', '100e2ab2', '100f3cd8', '100a8bc4', '100e9fa2', '100d2b11', '100a4de9', '100b7fc3', '100c1a98', '100e8da1', '100a2bf7', '100d9ec5', '100b4fa3', '100f1bc9', '100a7ed2', '100c4ae7'] },
+        ],
+        events_data: [
+          { time: '16:15:42', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.125', camera: '100b8e39', agent: 'LibVLC/3.0.16', details: 'Unauthorized - Invalid credentials' },
+          { time: '16:15:38', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.125', camera: '100a3cd1', agent: 'LibVLC/3.0.16', details: 'Unauthorized - Invalid credentials' },
+          { time: '16:15:34', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.125', camera: '100c5f57', agent: 'LibVLC/3.0.16', details: 'Unauthorized - Invalid credentials' },
+          { time: '16:15:29', type: 'stream-unavailable', typeText: 'Stream Unavailable', ip: '192.168.1.67', camera: '100c5f57', agent: 'FFmpeg/4.4.2', details: 'Stream unavailable - Cannot probe camera media' },
+          { time: '16:14:18', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.185', camera: '100d7f19', agent: 'Lavf61.7.100', details: 'Connection established (15th to same camera)' },
+          { time: '16:13:52', type: 'endpoint-not-found', typeText: 'Endpoint Not Found', ip: '192.168.1.214', camera: '100x8888', agent: 'LibVLC/3.0.16', details: 'Camera not found - Invalid ESN' },
+          { time: '16:13:27', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.67', camera: '100c5f57', agent: 'FFmpeg/4.4.2', details: 'Connection established' },
+          { time: '16:12:45', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.125', camera: '100d7f19', agent: 'LibVLC/3.0.16', details: 'Unauthorized - Invalid credentials' },
+          { time: '16:11:33', type: 'connected', typeText: 'Client Connected', ip: '192.168.1.214', camera: '100c4ae7', agent: 'LibVLC/3.0.16', details: 'Connection established' },
+          { time: '16:10:18', type: 'auth-failed', typeText: 'Auth Failed', ip: '192.168.1.125', camera: '100e2ab2', agent: 'LibVLC/3.0.16', details: 'Unauthorized - Invalid credentials' },
+        ]
+      },
+      overload: {
+        statusIcon: '✗',
+        statusText: 'System overload',
+        statusClass: 'error',
+        connections: 349,
+        cameras: 43,
+        uptime: '2h 5m',
+        cpu: 95,
+        memory: 721,
+        bandwidth: 680.0,
+        issues: [
+          {
+            severity: 'error',
+            icon: 'error',
+            title: 'Connection Overload Detected',
+            details: '349 active connections with extreme load. System may become unstable. Immediate action required.'
+          },
+          {
+            severity: 'error',
+            icon: 'speed',
+            title: 'Critical CPU Usage',
+            details: 'CPU at 95% for past 10 minutes. Performance degradation likely affecting all streams.'
+          },
+          {
+            severity: 'warning',
+            icon: 'report_problem',
+            title: 'Multiple Pipeline Failures',
+            details: '5 cameras stuck in pipeline startup: 100dd0b4, 100c949a, 1008915d, 10089f3c, 100a9e03'
+          }
+        ],
+        cameras_data: [
+          { id: '1006e3d1', status: 'success', statusText: 'Streaming', viewers: 24, fps: 12, bandwidth: '2.3 Mbps' },
+          { id: '1008a548', status: 'warning', statusText: 'Degraded', viewers: 18, fps: 6, bandwidth: '1.2 Mbps' },
+          { id: '100dd0b4', status: 'error', statusText: 'Stuck', viewers: '12 waiting', fps: '—', bandwidth: '—' },
+          { id: '100c949a', status: 'error', statusText: 'Stuck', viewers: '8 waiting', fps: '—', bandwidth: '—' },
+        ],
+        clients_data: [
+          { ip: '192.168.5.212', cameras: 35, agent: 'LibVLC 3.0.16', status: 'error', statusText: '208 connections!' },
+          { ip: '192.168.5.176', cameras: 28, agent: 'LibVLC 3.0.21', status: 'warning', statusText: '98 connections' },
+        ],
+        events_data: [
+          { time: '17:32:58', type: 'connected', typeText: 'Client Connected', ip: '192.168.5.212', camera: '100a2bf7', agent: 'LibVLC 3.0.16', details: 'Connection 208 established' },
+          { time: '17:32:55', type: 'connected', typeText: 'Client Connected', ip: '192.168.5.212', camera: '100d9ec5', agent: 'LibVLC 3.0.16', details: 'Connection 207 established' },
+          { time: '17:32:52', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.5.176', camera: '100b4fa3', agent: 'LibVLC 3.0.21', details: 'Disconnected after 12s' },
+          { time: '17:32:49', type: 'connected', typeText: 'Client Connected', ip: '192.168.5.212', camera: '100f1bc9', agent: 'LibVLC 3.0.16', details: 'Connection 206 established' },
+          { time: '17:32:46', type: 'connected', typeText: 'Client Connected', ip: '192.168.5.176', camera: '100a7ed2', agent: 'LibVLC 3.0.21', details: 'Connection 98 established' },
+          { time: '17:32:43', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.5.212', camera: '100c4ae7', agent: 'LibVLC 3.0.16', details: 'Disconnected after 8s' },
+          { time: '17:32:40', type: 'connected', typeText: 'Client Connected', ip: '192.168.5.212', camera: '100b9df2', agent: 'LibVLC 3.0.16', details: 'Connection 205 established' },
+          { time: '17:32:37', type: 'stream-unavailable', typeText: 'Stream Unavailable', ip: '192.168.5.176', camera: '100e8da1', agent: 'LibVLC 3.0.21', details: 'Stream unavailable - System CPU overload' },
+          { time: '17:32:34', type: 'connected', typeText: 'Client Connected', ip: '192.168.5.212', camera: '100a5cb8', agent: 'LibVLC 3.0.16', details: 'Connection 204 established' },
+          { time: '17:32:31', type: 'disconnected', typeText: 'Client Disconnected', ip: '192.168.5.176', camera: '100d2b11', agent: 'LibVLC 3.0.21', details: 'Disconnected after 15s' },
+        ]
+      }
+    };
+
+    function toggleHealthPanel() {
+      const panel = document.getElementById('healthPanel');
+      const enableMetrics = document.getElementById('enableMetrics').checked;
+      
+      if (!enableMetrics) {
+        panel.classList.remove('expanded');
+        return;
+      }
+      
+      panel.classList.toggle('expanded');
+    }
+
+    function showState(state) {
+      currentState = state;
+      const data = states[state];
+      
+      // Update header chip
+      const headerChip = document.getElementById('headerStatusChip');
+      headerChip.className = 'status-chip ' + data.statusClass;
+      document.getElementById('headerStatusIcon').textContent = data.statusIcon;
+      document.getElementById('headerStatusText').textContent = data.statusText;
+      document.getElementById('headerConnections').textContent = data.connections + ' connections';
+      document.getElementById('headerCameras').textContent = data.cameras + ' cameras';
+      
+      // Update metrics
+      document.getElementById('uptimeValue').textContent = data.uptime;
+      document.getElementById('connectionsValue').textContent = data.connections;
+      document.getElementById('camerasValue').textContent = data.cameras;
+      document.getElementById('bandwidthValue').textContent = data.bandwidth || '0.0';
+      document.getElementById('cpuPercent').textContent = data.cpu + '%';
+      document.getElementById('memValue').textContent = data.memory + ' MB';
+      
+      // Update CPU bar
+      const cpuBar = document.getElementById('cpuBar');
+      cpuBar.style.width = data.cpu + '%';
+      cpuBar.className = 'v-progress-linear-bar ' + (data.cpu > 85 ? 'error' : data.cpu > 70 ? 'warning' : 'success');
+      
+      // Update memory bar
+      const memBar = document.getElementById('memBar');
+      const memPercent = Math.min((data.memory / 1024 * 100), 100);
+      memBar.style.width = memPercent + '%';
+      memBar.className = 'v-progress-linear-bar ' + (data.memory > 700 ? 'error' : data.memory > 500 ? 'warning' : 'success');
+      
+      // Update bandwidth bar
+      const bwBar = document.getElementById('bwBar');
+      const bandwidthBar = document.getElementById('bandwidthBar');
+      const bwPercent = Math.min((data.bandwidth / 1000 * 100), 100); // Out of 1000 Mbps (1 Gbps)
+      bwBar.style.width = bwPercent + '%';
+      bwBar.className = 'v-progress-linear-bar ' + (data.bandwidth > 500 ? 'error' : data.bandwidth > 400 ? 'warning' : 'success');
+      bandwidthBar.textContent = data.bandwidth + ' Mbps';
+      
+      // Update issues
+      const issuesList = document.getElementById('issuesList');
+      if (data.issues.length === 0) {
+        issuesList.innerHTML = `
+          <div class="v-alert success">
+            <span class="material-icons v-alert-icon" style="color: #2e7d32;">check_circle</span>
+            <div class="v-alert-content">
+              <div class="v-alert-title">No issues detected</div>
+              <div class="v-alert-text">All streams are operating normally</div>
+            </div>
+          </div>
+        `;
+      } else {
+        issuesList.innerHTML = data.issues.map(issue => `
+          <div class="v-alert ${issue.severity}">
+            <span class="material-icons v-alert-icon">${issue.icon}</span>
+            <div class="v-alert-content">
+              <div class="v-alert-title">${issue.title}</div>
+              <div class="v-alert-text">${issue.details}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+      
+      updateConnectionsTable();
+    }
+
+    function updateConnectionsTable() {
+      const data = states[currentState];
+      const table = document.getElementById('connectionsTable');
+      
+      if (currentView === 'cameras') {
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Camera ESN</th>
+              <th>Status</th>
+              <th>Viewers</th>
+              <th>FPS</th>
+              <th>Bandwidth</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.cameras_data.map(cam => {
+              const viewerTooltip = cam.viewerDetails ? 
+                `<span class="tooltip-content">${cam.viewerDetails.map(v => 
+                  `<span class="tooltip-line">${v.ip} - ${v.agent}</span>`
+                ).join('')}</span>` : '';
+              
+              return `
+              <tr>
+                <td><strong>${cam.id}</strong></td>
+                <td>
+                  <div class="table-status">
+                    <span class="status-dot ${cam.status}"></span>
+                    ${cam.statusText}
+                  </div>
+                </td>
+                <td>
+                  ${viewerTooltip ? `<span class="tooltip-container">${cam.viewers}${viewerTooltip}</span>` : cam.viewers}
+                </td>
+                <td>${cam.fps !== '—' ? cam.fps : '—'}</td>
+                <td>${cam.bandwidth || '—'}</td>
+              </tr>
+            `}).join('')}
+          </tbody>
+        `;
+      } else if (currentView === 'clients') {
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Client IP</th>
+              <th>Cameras</th>
+              <th>Agent</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.clients_data.map(client => {
+              const cameraTooltip = client.cameraESNs ? 
+                `<span class="tooltip-content">${client.cameraESNs.map((esn, i) => 
+                  (i % 2 === 0 && i < client.cameraESNs.length - 1) ? 
+                    `<span class="tooltip-line">${esn}, ${client.cameraESNs[i+1] || ''}</span>` : 
+                    (i % 2 === 0 ? `<span class="tooltip-line">${esn}</span>` : '')
+                ).filter(Boolean).join('')}</span>` : '';
+              
+              return `
+              <tr>
+                <td><strong>${client.ip}</strong></td>
+                <td>
+                  ${cameraTooltip ? `<span class="tooltip-container">${client.cameras} cameras${cameraTooltip}</span>` : `${client.cameras} cameras`}
+                </td>
+                <td>${client.agent}</td>
+                <td>
+                  <div class="table-status">
+                    <span class="status-dot ${client.status}"></span>
+                    ${client.statusText}
+                  </div>
+                </td>
+              </tr>
+            `}).join('')}
+          </tbody>
+        `;
+      } else if (currentView === 'events') {
+        const getEventIcon = (type) => {
+          const icons = {
+            connected: 'check_circle',
+            disconnected: 'cancel',
+            'auth-failed': 'lock',          // Event 222: wrong credentials
+            'endpoint-not-found': 'warning', // Event 223: wrong endpoint  
+            'stream-unavailable': 'videocam_off' // Event 224: stream unavailable
+          };
+          return icons[type] || 'info';
+        };
+        
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>Event</th>
+              <th>Client IP</th>
+              <th>Camera ESN</th>
+              <th>Details</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${data.events_data.map(event => `
+              <tr>
+                <td><span class="event-time">${event.time}</span></td>
+                <td>
+                  <div class="event-type">
+                    <span class="material-icons event-icon ${event.type}">${getEventIcon(event.type)}</span>
+                    ${event.typeText}
+                  </div>
+                </td>
+                <td><strong>${event.ip}</strong></td>
+                <td><span class="event-camera">${event.camera}</span></td>
+                <td>
+                  <div>${event.agent}</div>
+                  <div class="event-details">${event.details}</div>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        `;
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      
+      const tabs = document.querySelectorAll('.v-tab');
+      tabs.forEach(tab => tab.classList.remove('active'));
+      event.target.classList.add('active');
+      
+      updateConnectionsTable();
+    }
+
+    function refreshWidget() {
+      document.getElementById('lastUpdate').textContent = 'Updated just now';
+      setTimeout(() => {
+        document.getElementById('lastUpdate').textContent = 'Updated 3 seconds ago';
+      }, 3000);
+    }
+
+    // Initialize
+    showState('normal');
+
+    // Simulate time updates
+    setInterval(() => {
+      const lastUpdate = document.getElementById('lastUpdate');
+      const text = lastUpdate.textContent;
+      if (text.includes('just now')) return;
+      
+      const match = text.match(/(\d+) seconds ago/);
+      if (match) {
+        const seconds = parseInt(match[1]) + 1;
+        if (seconds < 60) {
+          lastUpdate.textContent = `Updated ${seconds} seconds ago`;
+        } else {
+          lastUpdate.textContent = 'Updated 1 minute ago';
+        }
+      }
+    }, 1000);
+  </script>
+</body>
+
+</html>
